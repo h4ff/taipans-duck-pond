@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none';">
-  <title>Taipans Duck Pond — v1.2.0</title>
-  <link rel="stylesheet" href="src/styles.css?v=1.2-dev.38">
+  <title>Taipans Duck Pond — v1.3.0</title>
+  <link rel="stylesheet" href="src/styles.css?v=1.3.0">
 </head>
 <body>
   <main class="app-shell production-shell">
@@ -46,7 +46,7 @@
 
 
         <button id="liveScoreboard" class="live-scoreboard" type="button"
-                aria-label="Open pond scoreboard" data-mode="leaderboard">
+                aria-label="Open pond scoreboard" aria-controls="scoreboardPanel" aria-expanded="false" data-mode="leaderboard">
           <span id="scoreboardLabel" class="score-label">POND LEADERS</span>
           <strong id="scoreboardPrimary">0</strong>
           <span id="scoreboardSecondary" class="score-secondary">DUCKS IN POND</span>
@@ -109,16 +109,18 @@
         <p id="playerStatsLatest" class="player-stats-latest">Latest: —</p>
       </aside>
 
-      <div id="scoreboardPanel" class="scoreboard-panel" hidden>
-        <button id="closeScoreboard" class="scoreboard-close" type="button"
-                aria-label="Close scoreboard">×</button>
-        <p id="panelWeekLabel">CLUB WEEK</p>
-        <h2><span id="panelDuckCount">0</span> ducks in the pond</h2>
-        <ol id="panelLeaderboard"></ol>
-        <small>Season leaderboard through the selected club week.</small>
-      </div>
-
     </section>
+
+    <!-- Outside the panning/scaled pond: readable and scrollable on phones. -->
+    <div id="scoreboardPanel" class="scoreboard-panel" role="dialog" aria-labelledby="scoreboardPanelTitle" hidden>
+      <button id="closeScoreboard" class="scoreboard-close" type="button"
+              aria-label="Close scoreboard">×</button>
+      <p id="panelWeekLabel">CLUB WEEK</p>
+      <h2 id="scoreboardPanelTitle"><span id="panelDuckCount">0</span> ducks in the pond</h2>
+      <h3 class="leaderboard-heading">Season leaderboard</h3>
+      <ol id="panelLeaderboard" tabindex="0" aria-label="Season rankings"></ol>
+      <small>Through the selected club week. Equal scores share a rank; diamond, then golden, breaks equal totals.</small>
+    </div>
 
     <div id="facebookBrowserNotice" class="facebook-browser-notice" hidden>
       <span>Open the Duck Pond in your browser to use landscape mode and view the full pond.</span>
@@ -128,6 +130,6 @@
     <div id="status" hidden aria-live="polite"></div>
   </main>
 
-  <script src="src/app.js?v=1.2.0"></script>
+  <script src="src/app.js?v=1.3.0"></script>
 </body>
 </html>

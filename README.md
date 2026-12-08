@@ -1,16 +1,19 @@
-# Duck Pond — v1.2.0
+# Duck Pond — v1.3.0
 
-## v1.2.0 — Production release (26 Nov 2026)
+## v1.3.0 — Tie-aware scoreboard (8 Dec 2026)
 
-Promoted directly from the user-tested v1.2-dev.38 release candidate. No gameplay, animation, styling, artwork, audio content or CSV changes were made during promotion. Production version and cache references are updated; historical development notes are retained below.
+Production release of the user-accepted v1.3-dev.2 Pond build. The separate Duck Pond Admin v1.3.0 is unchanged.
 
-- Lincoln’s cricket challenge appears after the last duck enters the pond, with touch-friendly bowler selection and bowling controls.
-- Sixes, wides with water splashes, and bowled dismissals; six legal deliveries per over, cumulative scoring and bowler changeover.
-- Independent scoreboard encouragement, sandpaper hints and Lincoln’s sledges; new/scuffed ball artwork and cricket sound effects.
-- Completed batting wing, wicket ball depth and pavilion walk-off animations; larger speech bubbles and corrected rear walking-leg pivot.
-- Mobile portrait cricket launch offers a dismissible landscape suggestion without forcing rotation.
+- Keep the existing physical scoreboard and three rows. When more than three players share first place, show the joint-leader count and rotate names every four seconds, advancing one place per tick, with equal display time.
+- With three or fewer first-place players, retain the original physical scoreboard behaviour. Ranking rules and leader caps remain unchanged.
+- Open the scoreboard to see the full season leaderboard through the selected club week, with competition ranks, total ducks and a scrollable list with a fixed heading and close button.
+- The duck-type breakdown uses existing white-feather swimming body artwork and counts, ordered Diamond, Golden, Standard; zero-count types are omitted. Accessible descriptions identify the type and count.
+- Rotation pauses during duck entry and the cricket minigame and resumes in leaderboard mode.
+- Both source URL cache-version references are updated to 1.3.0. No new artwork or data schema changes.
 
-**Deployment:** merge the release code, assets and documentation into the production repository. Preserve the live `data/players.csv` and `data/ducks.csv` if they have been updated independently. Third-party audio reuse rights remain unverified and should be confirmed before public distribution.
+**Production deployment:** manually upload only `src/`, `index.html` and `README.md` from the changed-files archive to `h4ff/taipans-duck-pond` (main). Preserve the live `data/` and `assets/` directories. The full archive contains sample CSVs for local use only; never upload those over the admin-managed live data. No Cloudflare Worker changes are required. ChatGPT prepares and tests files; the user deploys them manually (no Codex or direct GitHub commits).
+
+**Acceptance:** dev.2 was accepted by the user. Production must still be deployed and checked by the user; the release package has not changed the accepted JavaScript or CSS.
 
 ## v1.0.3 – Smart TV stability
 
