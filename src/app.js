@@ -200,6 +200,11 @@
     let dateRangeLoadToken = 0;
     let selectedWeekContext = null;
     let scoreboardMode = "leaderboard";
+    let leaderboardRotationTimer = null;
+    let leaderboardRotationIndex = 0;
+    let leaderboardDisplayKey = "";
+    let leaderboardDisplayEntries = [];
+    const LEADERBOARD_ROTATION_MS = 4000;
     let currentLeaderPlayerIds = new Set();
     function playerById(playerId) {
         return PLAYER_BY_ID.get(playerId) || null;
@@ -575,24 +580,70 @@
             scoreboardPrimary.style.fontSize = `${size}px`;
         }
     }
+    // Keep the artwork's three-row scoreboard intact. Only genuine first-place
+    // ties exceeding its capacity rotate; the full standings live in the panel.
+    function stopLeaderboardRotation() {
+        if (leaderboardRotationTimer !== null) {
+            clearInterval(leaderboardRotationTimer);
+            leaderboardRotationTimer = null;
+        }
+        leaderboardRotationIndex = 0;
+        leaderboardDisplayKey = "";
+        leaderboardDisplayEntries = [];
+        if (liveScoreboard)
+            liveScoreboard.removeAttribute("data-rotating");
+    }
+    function renderLeaderboardRows() {
+        const entries = leaderboardDisplayEntries;
+        const rotating = entries.length > scoreboardMinis.length;
+        scoreboardMinis.forEach((element, index) => {
+            const leader = entries[rotating ? (leaderboardRotationIndex + index) % entries.length : index];
+            renderScoreMini(element, leader ? leader.rank : index + 1,
+                leader ? `${shortScoreName(displayPlayerName(leader.player))} • ${leader.count}` : "—");
+        });
+    }
     function showLeaderboardScoreboard() {
+        const previousMode = scoreboardMode;
         scoreboardMode = "leaderboard";
-        liveScoreboard === null || liveScoreboard === void 0 ? void 0 : liveScoreboard.setAttribute("data-mode", "leaderboard");
-        const leaders = currentLeaderboard().slice(0, 3);
+        if (liveScoreboard)
+            liveScoreboard.setAttribute("data-mode", "leaderboard");
+        const leaders = currentLeaderboard();
+        const jointLeaders = leaders.filter(leader => leader.rank === 1);
+        const rotating = jointLeaders.length > scoreboardMinis.length;
+        const displayed = rotating ? jointLeaders : leaders.slice(0, scoreboardMinis.length);
+        // Count updates must not reset the rotation or reconstruct unchanged rows.
+        const displayKey = JSON.stringify([selectedWeekContext && selectedWeekContext.end,
+            displayed.map(leader => [leader.player.id, displayPlayerName(leader.player), leader.rank, leader.count]), rotating]);
         if (scoreboardLabel)
             scoreboardLabel.textContent = "POND LEADERS";
         if (scoreboardPrimary)
             scoreboardPrimary.textContent = `${ducks.size} DUCK${ducks.size === 1 ? "" : "S"}`;
         if (scoreboardSecondary)
-            scoreboardSecondary.textContent = "";
+            scoreboardSecondary.textContent = rotating ? `${jointLeaders.length} JOINT LEADERS` : "";
         fitScoreboardPrimary();
-        scoreboardMinis.forEach((element, index) => {
-            const leader = leaders[index];
-            renderScoreMini(element, (leader === null || leader === void 0 ? void 0 : leader.rank) || index + 1, leader ? `${shortScoreName(displayPlayerName(leader.player))} • ${leader.count}` : "—");
-        });
-        renderScoreboardPanel();
+        if (previousMode !== "leaderboard" || displayKey !== leaderboardDisplayKey) {
+            stopLeaderboardRotation();
+            leaderboardDisplayKey = displayKey;
+            leaderboardDisplayEntries = displayed;
+            if (liveScoreboard && rotating)
+                liveScoreboard.setAttribute("data-rotating", "true");
+            renderLeaderboardRows();
+            if (rotating) {
+                leaderboardRotationTimer = setInterval(() => {
+                    if (scoreboardMode !== "leaderboard" || document.hidden)
+                        return;
+                    // Advance one place per tick: every leader has equal exposure,
+                    // all three rows stay filled and every name appears each cycle.
+                    leaderboardRotationIndex = (leaderboardRotationIndex + 1) % leaderboardDisplayEntries.length;
+                    renderLeaderboardRows();
+                }, LEADERBOARD_ROTATION_MS);
+            }
+        }
+        if (scoreboardPanel && !scoreboardPanel.hidden)
+            renderScoreboardPanel(leaders);
     }
     function showEntrantScoreboard(player, event, position, total) {
+        stopLeaderboardRotation();
         scoreboardMode = "entrant";
         liveScoreboard === null || liveScoreboard === void 0 ? void 0 : liveScoreboard.setAttribute("data-mode", "entrant");
         if (scoreboardLabel)
@@ -606,7 +657,7 @@
         renderScoreMini(scoreboardMinis[1], "DATE", formatClubDate(event === null || event === void 0 ? void 0 : event.date));
         renderScoreMini(scoreboardMinis[2], "TYPE", scoreboardDuckType(event === null || event === void 0 ? void 0 : event.duckType));
     }
-    function renderScoreboardPanel() {
+    function renderScoreboardPanel(leaders = currentLeaderboard()) {
         if (panelDuckCount)
             panelDuckCount.textContent = String(ducks.size);
         if (panelWeekLabel && selectedWeekContext) {
@@ -614,20 +665,66 @@
         }
         if (!panelLeaderboard)
             return;
-        panelLeaderboard.replaceChildren();
-        currentLeaderboard().slice(0, 3).forEach((leader, index) => {
+        const scrollTop = panelLeaderboard.scrollTop;
+        const rows = document.createDocumentFragment();
+        leaders.forEach(leader => {
             const li = document.createElement("li");
             const medal = document.createElement("span");
-            const medalClass = { 1: "gold", 2: "silver", 3: "bronze" }[leader.rank] || "";
+            const medalClass = { 1: "gold", 2: "silver", 3: "bronze" }[leader.rank] || "unplaced";
             medal.className = `medal ${medalClass}`;
-            medal.textContent = String(leader.rank || index + 1);
+            medal.textContent = String(leader.rank);
+            medal.setAttribute("aria-label", `Rank ${leader.rank}`);
+            const player = document.createElement("div");
+            player.className = "leaderboard-player";
             const name = document.createElement("strong");
             name.textContent = displayPlayerName(leader.player);
+            const breakdown = document.createElement("span");
+            breakdown.className = "leaderboard-breakdown";
+            [["diamond", leader.diamondCount], ["golden", leader.goldenCount], ["standard", leader.standardCount]].forEach(([type, count]) => {
+                if (!count)
+                    return;
+                const item = document.createElement("span");
+                item.className = `leaderboard-type ${type}`;
+                item.setAttribute("aria-label", `${count} ${type} duck${count === 1 ? "" : "s"}`);
+                item.title = `${count} ${type} duck${count === 1 ? "" : "s"}`;
+                const icon = document.createElement("span");
+                icon.className = "leaderboard-type-icon";
+                icon.setAttribute("aria-hidden", "true");
+                const image = document.createElement("img");
+                image.src = swimBodySrc(type, "white");
+                image.alt = "";
+                icon.appendChild(image);
+                const amount = document.createElement("span");
+                amount.className = "leaderboard-type-count";
+                amount.textContent = String(count);
+                item.append(icon, amount);
+                breakdown.appendChild(item);
+            });
+            player.append(name, breakdown);
             const count = document.createElement("span");
+            count.className = "leaderboard-total";
             count.textContent = `${leader.count} duck${leader.count === 1 ? "" : "s"}`;
-            li.append(medal, name, count);
-            panelLeaderboard.appendChild(li);
+            li.append(medal, player, count);
+            rows.appendChild(li);
         });
+        if (!leaders.length) {
+            const empty = document.createElement("li");
+            empty.className = "leaderboard-empty";
+            empty.textContent = "No ducks recorded through this club week.";
+            rows.appendChild(empty);
+        }
+        panelLeaderboard.replaceChildren(rows);
+        panelLeaderboard.scrollTop = scrollTop;
+    }
+    function closeLeaderboardPanel(restoreFocus = true) {
+        if (!scoreboardPanel || scoreboardPanel.hidden)
+            return;
+        scoreboardPanel.hidden = true;
+        if (liveScoreboard) {
+            liveScoreboard.setAttribute("aria-expanded", "false");
+            if (restoreFocus)
+                liveScoreboard.focus();
+        }
     }
     function normalizedRoles(roles = [], clubRole = "player") {
         const values = Array.isArray(roles) ? roles : [roles];
@@ -1388,12 +1485,12 @@
         fightClashA: "assets/sounds/lightsaber-clash-02.wav",
         fightClashB: "assets/sounds/lightsaber-clash-04.wav",
         fightOff: "assets/sounds/lightsaber-off.wav",
-        cricketBat: "assets/sounds/cricket/bat-hit.wav?v=1.2.0",
-        cricketStumps: "assets/sounds/cricket/stumps.wav?v=1.2.0",
-        cricketGruntMale: "assets/sounds/cricket/grunt-male.wav?v=1.2.0",
-        cricketGruntFemale: "assets/sounds/cricket/grunt-female.wav?v=1.2.0",
-        cricketCheer: "assets/sounds/cricket/six-cheer.wav?v=1.2.0",
-        cricketAppeal: "assets/sounds/cricket/howzat.wav?v=1.2.0"
+        cricketBat: "assets/sounds/cricket/bat-hit.wav?v=1.2-dev.37",
+        cricketStumps: "assets/sounds/cricket/stumps.wav?v=1.2-dev.37",
+        cricketGruntMale: "assets/sounds/cricket/grunt-male.wav?v=1.2-dev.37",
+        cricketGruntFemale: "assets/sounds/cricket/grunt-female.wav?v=1.2-dev.37",
+        cricketCheer: "assets/sounds/cricket/six-cheer.wav?v=1.2-dev.37",
+        cricketAppeal: "assets/sounds/cricket/howzat.wav?v=1.2-dev.37"
     };
     const pondSampleBytes = new Map();
     const pondSampleBuffers = new Map();
@@ -4659,6 +4756,8 @@
     }
 
     function cricketScore(label, primary, secondary = "") {
+        stopLeaderboardRotation();
+        closeLeaderboardPanel(false);
         scoreboardMode = "cricket";
         liveScoreboard?.setAttribute("data-mode", "cricket");
         if (scoreboardLabel) scoreboardLabel.textContent = label;
@@ -5746,6 +5845,8 @@
         duck.remove();
     }
     function resetPond() {
+        stopLeaderboardRotation();
+        closeLeaderboardPanel(false);
         hideCricketLandscapeNotice();
         dateRangeLoadToken++;
         disableSnakeEvent();
@@ -5774,10 +5875,16 @@
         });
     liveScoreboard.addEventListener("click", () => {
         if (scoreboardMode === "cricket") return;
+        renderScoreboardPanel();
         scoreboardPanel.hidden = false;
+        liveScoreboard.setAttribute("aria-expanded", "true");
+        panelLeaderboard.scrollTop = 0;
+        closeScoreboard.focus();
     });
-    closeScoreboard.addEventListener("click", () => {
-        scoreboardPanel.hidden = true;
+    closeScoreboard.addEventListener("click", () => closeLeaderboardPanel());
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && scoreboardPanel && !scoreboardPanel.hidden)
+            closeLeaderboardPanel();
     });
     if (closePlayerStats) {
         closePlayerStats.addEventListener("click", event => {

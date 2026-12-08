@@ -1091,68 +1091,152 @@ body {
   text-overflow: ellipsis;
 }
 
+/* v1.3-dev.2 — full season standings, independent of pond pan/zoom. */
+.live-scoreboard[data-mode="leaderboard"][data-rotating="true"] .score-mini > * {
+  animation: scoreboard-row-reveal .22s ease-out;
+}
+@keyframes scoreboard-row-reveal {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-scoreboard[data-mode="leaderboard"][data-rotating="true"] .score-mini > * { animation: none; }
+}
+
 .scoreboard-panel {
-  position: absolute;
+  position: fixed;
   left: 50%;
   top: 50%;
   z-index: 6000;
-  width: min(430px, calc(100% - 30px));
+  width: calc(100% - 24px);
+  max-width: 460px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 5px solid var(--ink);
   border-radius: 16px;
-  padding: 22px;
-  background: rgba(35,57,66,.97);
+  padding: 18px;
+  background: rgba(35,57,66,.98);
   color: white;
-  box-shadow: 0 14px 0 rgba(24,39,44,.30);
+  box-shadow: 0 10px 0 rgba(24,39,44,.30);
 }
 
 .scoreboard-panel[hidden] { display: none; }
-
 .scoreboard-panel p,
-.scoreboard-panel h2 { margin: 0 0 12px; }
-
-.scoreboard-panel ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
+.scoreboard-panel h2,
+.scoreboard-panel h3 { flex: 0 0 auto; margin: 0 0 9px; }
+.scoreboard-panel p { color: var(--yellow); padding-right: 42px; font-size: .85rem; font-weight: 750; }
+.scoreboard-panel h2 { padding-right: 38px; font-size: 1.5rem; line-height: 1.15; }
+.scoreboard-panel .leaderboard-heading {
+  color: var(--yellow);
+  font-size: .78rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
 }
-
+.scoreboard-panel ol {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 5px 0 0;
+  list-style: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-color: #a4b1b5 #233942;
+  scrollbar-width: thin;
+}
 .scoreboard-panel li {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
+  min-height: 48px;
   border-top: 1px solid rgba(255,255,255,.22);
-  padding-top: 8px;
+  padding: 8px 0;
 }
-
+.scoreboard-panel .leaderboard-player { min-width: 0; }
+.scoreboard-panel .leaderboard-player strong { display: block; overflow-wrap: anywhere; }
+.scoreboard-panel .leaderboard-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font-size: .75rem;
+  line-height: 1.2;
+}
+.scoreboard-panel .leaderboard-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.scoreboard-panel .leaderboard-type.standard { color: #f6e9c6; }
+.scoreboard-panel .leaderboard-type.golden { color: #f2b02e; }
+.scoreboard-panel .leaderboard-type.diamond { color: #a9e5f7; }
+.scoreboard-panel .leaderboard-type-icon {
+  width: 19px;
+  height: 19px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.scoreboard-panel .leaderboard-type-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.scoreboard-panel .leaderboard-type-count {
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.scoreboard-panel .leaderboard-total { font-weight: 750; white-space: nowrap; font-size: .9rem; }
+.scoreboard-panel .leaderboard-empty { display: block; min-height: 0; color: #f6e9c6; }
+.scoreboard-panel small { flex: 0 0 auto; display: block; padding-top: 9px; font-size: .72rem; line-height: 1.3; color: #d6e0e3; }
 .medal {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border: 2px solid var(--ink);
   border-radius: 50%;
   color: var(--ink);
+  font-size: .85rem;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
-
 .medal.gold { background: #e1b629; }
 .medal.silver { background: #d6d9dc; }
 .medal.bronze { background: #b87333; }
-
+.medal.unplaced { background: #52646b; color: white; }
 .scoreboard-close {
   position: absolute;
-  right: 8px;
-  top: 5px;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: white;
   font-size: 28px;
+  line-height: 1;
   cursor: pointer;
 }
+@media (max-height: 450px) {
+  .scoreboard-panel { padding: 10px 14px; }
+  .scoreboard-panel p, .scoreboard-panel h2, .scoreboard-panel h3 { margin-bottom: 4px; }
+  .scoreboard-panel h2 { font-size: 1.15rem; }
+  .scoreboard-panel small { padding-top: 5px; }
+  .scoreboard-panel li { min-height: 42px; padding: 5px 0; }
+}
+
 
 .scene-note {
   min-height: 38px;
