@@ -326,8 +326,21 @@
             roles,
             hair: hair || "none",
             playerHeadwear: playerHeadwear || "none",
-            swimAccessory: swimAccessory || "none"
+            swimAccessory: swimAccessory || "none",
+            eyewear: canonicalEyewear(row.eyewear)
         };
+    }
+    function canonicalEyewear(value) {
+        return String(value || "").trim().toLowerCase() === "glasses" ? "glasses" : "none";
+    }
+    const EYEWEAR_ASSETS = {
+        walk: "assets/duck/eyewear/GlassesWalking.png",
+        left: "assets/duck/eyewear/GlassesSwimmingLeft.png",
+        right: "assets/duck/eyewear/GlassesSwimmingRight.png"
+    };
+    function eyewearSrc(duck, phase, facing = "left") {
+        if (canonicalEyewear(duck.dataset.eyewear) !== "glasses") return "";
+        return phase === "walk" ? EYEWEAR_ASSETS.walk : EYEWEAR_ASSETS[facing === "right" ? "right" : "left"];
     }
     function canonicalSwimAccessory(value) {
         const raw = String(value || "").trim().toLowerCase();
@@ -1106,6 +1119,10 @@
         else {
             urls.add(SWIM_ASSETS.wakes[type]);
         }
+        if (player.eyewear === "glasses") {
+            urls.add(EYEWEAR_ASSETS.left);
+            urls.add(EYEWEAR_ASSETS.right);
+        }
         urls.add(swimFaceSrc("sad", tone));
         urls.add(swimBlinkSrc("sad", tone));
         if (headwear === "leader") {
@@ -1138,6 +1155,7 @@
         urls.add(walkWingSrc("rear", tone, presentation));
         urls.add(walkLegSrc("front", tone));
         urls.add(walkLegSrc("rear", tone));
+        if (player.eyewear === "glasses") urls.add(EYEWEAR_ASSETS.walk);
         urls.add(walkFaceSrc("sad", tone));
         urls.add(walkFaceSrc("nervous", tone));
         if (presentation === "male" && player.swimAccessory === "flamingo")
@@ -1187,6 +1205,7 @@
             urls.add(headwear.swim.left);
             urls.add(headwear.swim.right);
         }
+        Object.values(EYEWEAR_ASSETS).forEach(url => urls.add(url));
         urls.add(FLAMINGO_ASSETS.walk);
         urls.add(FLAMINGO_ASSETS.swim);
         for (const wake of Object.values(FLAMINGO_ASSETS.wakes))
@@ -2345,6 +2364,8 @@
                 headwear.hidden = true;
             }
         }
+        const glasses = duck.querySelector(".swim-eyewear");
+        if (glasses) glasses.src = eyewearSrc(duck, "swim", nextFacing);
         const whistle = duck.querySelector(".swim-coach-whistle");
         if (whistle)
             whistle.src = coachWhistleSrc("swim", nextFacing);
@@ -3850,6 +3871,8 @@
         appendEntryImage(stack, "entry-face", walkFaceSrc(idleFace, tone));
         const blinkOverlay = appendEntryImage(stack, "entry-face-blink", walkFaceSrc(`${idleFace}-blink`, tone));
         blinkOverlay.hidden = true;
+        const glassesPath = eyewearSrc(duck, "walk");
+        if (glassesPath) appendEntryImage(stack, "entry-eyewear", glassesPath);
         if (duckHasRole(duck, "captain")) {
             const captainLayer = document.createElement("span");
             captainLayer.className = "entry-role-overlay entry-captain-layer";
@@ -4030,6 +4053,14 @@
         if (showHair)
             stack.appendChild(hair);
         stack.appendChild(face);
+        const glassesPath = eyewearSrc(duck, "swim", duck.dataset.facing);
+        if (glassesPath) {
+            const glasses = document.createElement("img");
+            glasses.className = "swim-layer swim-eyewear";
+            glasses.src = glassesPath;
+            glasses.alt = "";
+            stack.appendChild(glasses);
+        }
         if (duckHasFlamingo(duck))
             stack.appendChild(flamingo);
         if (duckHasRole(duck, "captain"))
@@ -4355,7 +4386,7 @@
             reactToClick(duck, NORMAL_TAP_SCOOT_DELAY_MS);
         });
     }
-    function makeDuck({ point, instant = false, duckType = "standard", featherTone = "white", buildVariant = "standard", clubRole = "player", roles = [], isLeader = false, presentation = "male", hair = "none", playerHeadwear = "none", swimAccessory = "none", playerId = "", playerName = "", eventId = "", eventDate = "" }) {
+    function makeDuck({ point, instant = false, duckType = "standard", featherTone = "white", buildVariant = "standard", clubRole = "player", roles = [], isLeader = false, presentation = "male", hair = "none", playerHeadwear = "none", swimAccessory = "none", eyewear = "none", playerId = "", playerName = "", eventId = "", eventDate = "" }) {
         const id = nextDuckId++;
         const duck = document.createElement("button");
         duck.type = "button";
@@ -4370,6 +4401,7 @@
         duck.dataset.hair = canonicalHairKey(hair) || "none";
         duck.dataset.playerHeadwear = canonicalPlayerHeadwear(playerHeadwear) || "none";
         duck.dataset.swimAccessory = canonicalSwimAccessory(swimAccessory) || "none";
+        duck.dataset.eyewear = canonicalEyewear(eyewear);
         const assignedRoles = normalizedRoles(roles, clubRole);
         duck.dataset.roles = assignedRoles.join(",");
         duck.dataset.clubRole = assignedRoles.includes("president") ? "president" : "player";
@@ -4391,8 +4423,8 @@
         const hairAria = duck.dataset.hair && duck.dataset.hair !== "none" ? `, ${hairLabel(duck.dataset.hair)}` : ", no hair";
         const headwearAria = duck.dataset.headwear === "none" ? ", no hat" : duck.dataset.headwear === "normal" ? ", club cap" : duck.dataset.headwear === "leader" ? ", leader cap" : ", crown";
         duck.setAttribute("aria-label", playerName
-            ? `${playerName}, ${duck.dataset.presentation} ${duck.dataset.duckType} duck${hairAria}${headwearAria}`
-            : `Duck ${id}, ${duck.dataset.presentation} ${duck.dataset.duckType} duck${hairAria}${headwearAria}`);
+            ? `${playerName}, ${duck.dataset.presentation} ${duck.dataset.duckType} duck${hairAria}${headwearAria}${duck.dataset.eyewear === "glasses" ? ", glasses" : ""}`
+            : `Duck ${id}, ${duck.dataset.presentation} ${duck.dataset.duckType} duck${hairAria}${headwearAria}${duck.dataset.eyewear === "glasses" ? ", glasses" : ""}`);
         applyDuckSize(duck);
         duck.style.setProperty("--bob-duration", `${4 + (id % 7) * .27}s`);
         const visual = document.createElement("span");
@@ -4652,6 +4684,7 @@
             hair: player.hair || "none",
             playerHeadwear: player.playerHeadwear || "none",
             swimAccessory: player.swimAccessory || "none",
+            eyewear: player.eyewear || "none",
             roles: player.roles || [],
             clubRole: (player.roles || []).includes("president") ? "president" : "player",
             isLeader: currentLeaderPlayerIds.has(player.id),
@@ -5921,6 +5954,7 @@
         gangnamPerformer.dataset.roles = "";
         gangnamPerformer.dataset.isLeader = "false";
         gangnamPerformer.dataset.swimAccessory = "none";
+        gangnamPerformer.dataset.eyewear = "none";
         const travis = PLAYER_PROFILES.find(player => String(player.name || "").trim().toLowerCase() === "travis lee");
         if (travis) {
             gangnamPerformer.dataset.presentation = travis.presentation === "female" ? "female" : "male";

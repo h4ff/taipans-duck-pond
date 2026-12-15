@@ -31,3 +31,7 @@ Duck Pond is a data-driven interactive weekly animation for Taipans Cricket Club
 - Increment the version for every changed build.
 - Keep production changes defect-only around release.
 - Test feature work in a separate development repository after v1.0.
+
+## Player eyewear (v1.3.2)
+
+- Optional `eyewear` field, values `none` and `glasses`; missing means none. Use the original 512×512 walking and left/right swimming overlays, above faces and below caps; counter-mirror the direction-specific swim overlay. Gangnam aviators stay separate. No CSV data migration in Pond code. Production Admin v1.3.3 migrates the roster on first player publication.

@@ -298,6 +298,7 @@ body {
 .entry-face { z-index: 7; }
 .entry-face-blink { z-index: 7; }
 .entry-face-blink[hidden] { display: none !important; }
+.entry-eyewear { z-index: 8; }
 .entry-role-overlay { z-index: 8; }
 .entry-hat { z-index: 9; }
 
@@ -479,6 +480,8 @@ body {
 .swim-wake { z-index: 3; }
 .swim-hair { z-index: 4; }
 .swim-face { z-index: 5; }
+/* Direction-specific glasses counter the parent swim-stack mirror, like headwear. */
+.swim-eyewear { z-index: 6; transform: scaleX(var(--hat-counter-scale)); transform-origin: 50% 50%; }
 .swim-flamingo { z-index: 6; }
 .swim-role-layer { z-index: 6; }
 .swim-wing-front { z-index: 7; }

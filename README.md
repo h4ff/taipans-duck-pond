@@ -1,4 +1,12 @@
-# Duck Pond — v1.3.1
+# Duck Pond — v1.3.2
+
+## v1.3.2 — Player eyewear (15 Dec 2026)
+
+- Promotes accepted v1.3-dev.4 without functional changes. Optional `eyewear` player field accepts `none` or `glasses`; legacy 12-column CSVs remain readable and default to none.
+- Three supplied 512 × 512 transparent overlays for walking and swimming left/right. Glasses sit above faces/blinks and below headwear. The existing Gangnam aviators remain event-only.
+- Manual production deployment to `h4ff/taipans-duck-pond`: upload `src/`, `index.html`, `README.md`, `docs/DECISIONS.md` and the new `assets/duck/eyewear/` folder. Do not overwrite live CSVs or other assets. Wait for Pages to serve the new artwork, then deploy production Admin v1.3.3.
+- The upgraded admin appends the new column on first player publication. Appearance applies to historical playback as well. Full ZIP contains archived sample data only, not current live records.
+- Both JS and CSS cache references updated. Manual deployment from ChatGPT; no Codex or direct GitHub commits.
 
 ## v1.3.1 — Thursday–Wednesday club weeks (10 Dec 2026)
 
