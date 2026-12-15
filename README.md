@@ -1,4 +1,14 @@
-# Duck Pond — v1.3.0
+# Duck Pond — v1.3.1
+
+## v1.3.1 — Thursday–Wednesday club weeks (10 Dec 2026)
+
+- Match dates are unchanged; Thursday starts a new club week and Wednesday closes it. Tuesday and Wednesday matches join the preceding weekend.
+- The same week context drives the selector, entrants, asset selection, historical statistics, leaderboard and leader caps.
+- The latest recorded week remains the default; intervening empty weeks remain available. The opening week is 24–30 September 2026.
+- No changes to artwork, CSS behaviour, CSV schema, scoring rules or animations.
+- Manual deployment to `h4ff/taipans-duck-pond`: upload `src/`, `index.html`, `README.md` and `docs/DECISIONS.md`. Preserve live `data/` and `assets/`. Full ZIP contains sample CSVs for local use only. Matching admin Worker updates are separate.
+
+## Previous release notes
 
 ## v1.3.0 — Tie-aware scoreboard (8 Dec 2026)
 
@@ -53,7 +63,7 @@ Supported `duckType` values are `standard`, `golden` and `diamond`. Dates may be
 
 ## Club-week behaviour
 
-The season is anchored to **28 Sep–4 Oct 2026**. Empty/washout weeks remain selectable. When duck data exists, the latest populated club week is selected by default.
+Club weeks run **Thursday–Wednesday**, inclusive. The season is anchored to **24–30 Sep 2026**, preserving the original opening period. Empty/washout weeks remain selectable. When duck data exists, the latest populated club week is selected by default.
 
 ## Hosting
 
