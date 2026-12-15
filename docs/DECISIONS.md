@@ -9,7 +9,7 @@ Duck Pond is a data-driven interactive weekly animation for Taipans Cricket Club
 - `data/players.csv` stores player presentation data.
 - `data/ducks.csv` stores weekly duck events.
 - The public site contains no confidential data; repository and CSV contents are treated as public.
-- Club weeks run Monday–Sunday and the 2026/27 season is anchored to 28 Sep–4 Oct 2026. Empty/washout weeks remain valid.
+- Club weeks run Thursday–Wednesday and the 2026/27 season is anchored to 24–30 Sep 2026. Empty/washout weeks remain valid.
 
 ## Visual/behaviour locks
 
