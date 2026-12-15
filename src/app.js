@@ -65,7 +65,7 @@
     const WORLD_HEIGHT = 941;
     // 2026/27 club season Round 1 week. Keep the selector anchored to the season
     // rather than advancing forever with the calendar when no result data exists.
-    const CLUB_SEASON_FIRST_WEEK_START = "2026-09-28";
+    const CLUB_SEASON_FIRST_WEEK_START = "2026-09-24";
     const sceneFrame = document.getElementById("sceneFrame");
     const scene = document.getElementById("scene");
     const snakeEvent = document.getElementById("snakeEvent");
@@ -457,20 +457,20 @@
         date.setDate(date.getDate() + days);
         return isoFromLocalDate(date);
     }
-    function mostRecentMonday(reference = new Date()) {
+    function mostRecentThursday(reference = new Date()) {
         const date = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate(), 12, 0, 0, 0);
         const day = date.getDay();
-        const daysSinceMonday = (day + 6) % 7;
-        date.setDate(date.getDate() - daysSinceMonday);
+        const daysSinceThursday = (day + 3) % 7;
+        date.setDate(date.getDate() - daysSinceThursday);
         return isoFromLocalDate(date);
     }
-    function weekContextForMonday(mondayIso) {
-        // The dropdown Monday is the "as at" marker. Its playback window is the
-        // complete club week immediately before it: Monday through Sunday.
+    function weekContextForThursday(thursdayIso) {
+        // The dropdown Thursday is the "as at" marker. Its playback window is the
+        // complete club week immediately before it: Thursday through Wednesday.
         return {
-            monday: mondayIso,
-            start: addLocalDays(mondayIso, -7),
-            end: addLocalDays(mondayIso, -1)
+            thursday: thursdayIso,
+            start: addLocalDays(thursdayIso, -7),
+            end: addLocalDays(thursdayIso, -1)
         };
     }
     function eventsThrough(endIso) {
@@ -1402,7 +1402,7 @@
     }
     async function initialiseProductionAssets() {
         setWeekSelectEnabled(false);
-        const initialContext = (weekSelect === null || weekSelect === void 0 ? void 0 : weekSelect.value) ? weekContextForMonday(weekSelect.value) : null;
+        const initialContext = (weekSelect === null || weekSelect === void 0 ? void 0 : weekSelect.value) ? weekContextForThursday(weekSelect.value) : null;
         const manifest = productionImageManifest(initialContext);
         if (status)
             status.textContent = "Loading pond… 0%";
@@ -5693,12 +5693,12 @@
         if (!weekSelect)
             return;
         weekSelect.replaceChildren();
-        // The selector value remains the Monday immediately AFTER the displayed
-        // Monday-Sunday club week. Unlike the old implementation, the calendar
+        // The selector value remains the Thursday immediately AFTER the displayed
+        // Thursday-Wednesday club week. Unlike the old implementation, the calendar
         // date is not used to extend the selector. The season starts with Round 1
-        // (28 Sep-4 Oct 2026); later weeks are added only as event data reaches them.
+        // (24-30 Sep 2026); later weeks are added only as event data reaches them.
         const seasonFirstMarker = addLocalDays(CLUB_SEASON_FIRST_WEEK_START, 7);
-        const markerForEventDate = eventDate => addLocalDays(mostRecentMonday(localDateFromIso(eventDate)), 7);
+        const markerForEventDate = eventDate => addLocalDays(mostRecentThursday(localDateFromIso(eventDate)), 7);
         const earliestEvent = DUCK_EVENTS.reduce((earliest, event) => !earliest || event.date < earliest ? event.date : earliest, "");
         const latestEvent = DUCK_EVENTS.reduce((latest, event) => !latest || event.date > latest ? event.date : latest, "");
         const earliestDataMarker = earliestEvent ? markerForEventDate(earliestEvent) : "";
@@ -5710,16 +5710,16 @@
             ? earliestDataMarker
             : seasonFirstMarker;
         const options = [];
-        let monday = lastMarker;
+        let thursday = lastMarker;
         for (let guard = 0; guard < 60; guard++) {
-            options.push(weekContextForMonday(monday));
-            if (monday <= firstMarker)
+            options.push(weekContextForThursday(thursday));
+            if (thursday <= firstMarker)
                 break;
-            monday = addLocalDays(monday, -7);
+            thursday = addLocalDays(thursday, -7);
         }
         for (const context of options) {
             const option = document.createElement("option");
-            option.value = context.monday;
+            option.value = context.thursday;
             option.textContent = formatClubWeekRange(context.start, context.end);
             weekSelect.appendChild(option);
         }
@@ -5732,19 +5732,19 @@
     function updateWeekSummary() {
         if (!weekSummary || !(weekSelect === null || weekSelect === void 0 ? void 0 : weekSelect.value))
             return;
-        const context = weekContextForMonday(weekSelect.value);
+        const context = weekContextForThursday(weekSelect.value);
         const earlier = DUCK_EVENTS.filter(event => event.date < context.start).length;
         const entering = DUCK_EVENTS.filter(event => event.date >= context.start && event.date <= context.end).length;
         const future = DUCK_EVENTS.filter(event => event.date > context.end).length;
         weekSummary.textContent = `${entering} new duck${entering === 1 ? "" : "s"} • ${earlier + entering} in pond`;
     }
     async function loadSelectedWeek({ assetsReady = false } = {}) {
-        const monday = (weekSelect === null || weekSelect === void 0 ? void 0 : weekSelect.value) || "";
-        if (!monday) {
+        const thursday = (weekSelect === null || weekSelect === void 0 ? void 0 : weekSelect.value) || "";
+        if (!thursday) {
             status.textContent = "Choose a week first.";
             return;
         }
-        const context = weekContextForMonday(monday);
+        const context = weekContextForThursday(thursday);
         selectedWeekContext = context;
         if (!assetsReady) {
             const ready = await ensureAssetsForWeek(context, { showOverlay: true });
