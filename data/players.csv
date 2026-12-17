@@ -1,7 +1,7 @@
 playerId,name,nickname,presentation,featherTone,build,president,captain,coach,hair,headwear,swimAccessory,eyewear
 P001,Adam Veljovic,,male,white,standard,FALSE,FALSE,FALSE,short-brown,none,,none
 P002,Alexander Meehan,,male,white,standard,FALSE,FALSE,FALSE,part-brown,none,,none
-P003,Andrew Hathaway,Toppa,male,white,standard,FALSE,TRUE,FALSE,buzz,none,,none
+P003,Andrew Hathaway,Toppa,male,white,standard,FALSE,TRUE,FALSE,buzz,none,none,glasses
 P004,Andrew Moore,,male,white,standard,FALSE,FALSE,FALSE,part-brown,none,,none
 P005,Angus Gauld,,male,white,standard,FALSE,FALSE,FALSE,unkept-gray,none,,none
 P006,Aniq Fallil,,male,lightBrown,standard,FALSE,FALSE,FALSE,short-black,none,,none
